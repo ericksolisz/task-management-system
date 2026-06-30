@@ -1,5 +1,6 @@
 package com.example.task_management_system.user;
 
+import com.example.task_management_system.entities.Comment;
 import com.example.task_management_system.task.Task;
 import jakarta.persistence.*;
 
@@ -27,6 +28,9 @@ public class AppUser {
 
     @OneToMany(mappedBy = "assignee")
     private List<Task> assignedTasks = new ArrayList<>();
+
+    @OneToMany(mappedBy = "author")
+    private List<Comment> comments = new ArrayList<>();
 
 
 

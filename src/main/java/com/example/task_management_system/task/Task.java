@@ -1,8 +1,12 @@
 package com.example.task_management_system.task;
 
 
+import com.example.task_management_system.entities.Comment;
 import com.example.task_management_system.user.AppUser;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name="tasks")
@@ -32,6 +36,11 @@ public class Task {
     private AppUser assignee = null;
 
 
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL)
+    private List<Comment> comments = new ArrayList<>();
+
+
+
     public Task() {
     }
 
@@ -49,14 +58,18 @@ public class Task {
     public String getDescription() {return description;}
     public String getStatus() {return status;}
     public AppUser getAuthor() {return author;}
-    public AppUser getAsignee() {return assignee;}
+    public AppUser getAssignee() {return assignee;}
+    public List<Comment> getComments() {return comments;}
+
 
     public void setId(Long id) {this.id = id;}
     public void setTitle(String title) {this.title = title;}
     public void setDescription(String description) {this.description = description;}
     public void setStatus(String status) {this.status = status;}
     public void setAuthor(AppUser author) {this.author = author;}
-    public void setAsignee(AppUser assignee) {this.assignee = assignee;}
+    public void setAssignee(AppUser assignee) {this.assignee = assignee;}
+    public void setComments(List<Comment> comments) {this.comments = comments;}
+
 
 
 }

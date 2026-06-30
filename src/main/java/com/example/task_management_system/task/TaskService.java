@@ -1,6 +1,8 @@
 package com.example.task_management_system.task;
 
 
+import com.example.task_management_system.entities.Comment;
+import com.example.task_management_system.entities.CommentRepository;
 import com.example.task_management_system.task.dto.*;
 import com.example.task_management_system.user.AppUser;
 import com.example.task_management_system.user.UserRepository;
@@ -18,10 +20,12 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final CommentRepository commentRepository;
 
-    public TaskService(TaskRepository taskRepository, UserRepository userRepository) {
+    public TaskService(TaskRepository taskRepository, UserRepository userRepository, CommentRepository commentRepository) {
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
+        this.commentRepository = commentRepository;
     }
 
     public PostTaskResponse CreateTask(PostTaskRequest request){
@@ -34,7 +38,7 @@ public class TaskService {
                 author
         );
 
-        System.out.println(task.getAuthor().getEmail()+" "+ task.getAsignee());
+        System.out.println(task.getAuthor().getEmail()+" "+ task.getAssignee());
 
         //save in repository
         taskRepository.save(task);
@@ -76,7 +80,9 @@ public class TaskService {
                 task.getDescription(),
                 task.getStatus(),
                 task.getAuthor().getEmail(),
-                task.getAsignee() != null ? task.getAsignee().getEmail() : "none"
+                task.getAssignee() != null ? task.getAssignee().getEmail() : "none",
+                task.getComments().size()
+
         );
     }
 
@@ -101,7 +107,7 @@ public class TaskService {
 
 
         if (request.assigneeEmail().equals("none")){
-            task.setAsignee(null);
+            task.setAssignee(null);
             taskRepository.save(task);
             assigneeEmail = "none";
 
@@ -111,7 +117,7 @@ public class TaskService {
                     "Assignee not found"
             ));
 
-            task.setAsignee(assignee);
+            task.setAssignee(assignee);
             taskRepository.save(task);
             assigneeEmail = assignee.getEmail();
         }
@@ -127,7 +133,7 @@ public class TaskService {
                 "Task not found"
         ));
 
-        boolean isAssignee = task.getAsignee() != null && email.equals(task.getAsignee().getEmail());
+        boolean isAssignee = task.getAssignee() != null && email.equals(task.getAssignee().getEmail());
 
         if (!email.equals(task.getAuthor().getEmail()) && !isAssignee){
 
@@ -145,7 +151,48 @@ public class TaskService {
                 task.getDescription(),
                 task.getStatus(),
                 task.getAuthor().getEmail(),
-                task.getAsignee() != null ? task.getAsignee().getEmail() : "none");
+                task.getAssignee() != null ? task.getAssignee().getEmail() : "none");
+    }
+
+    public void UpdateComment(String email, String text,String taskId){
+        Task task = taskRepository.findById(Long.parseLong(taskId)).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Task not found"
+        ));
+
+
+        //search author
+
+        Optional<AppUser> author = userRepository.findByEmail(email);
+
+
+        Comment comment = new Comment( text, task , author.get());
+
+        commentRepository.save(comment);
+
+
+    }
+
+
+    public List<GetCommentsResponse> GetComments(String taskId){
+        Task task = taskRepository.findById(Long.parseLong(taskId)).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Task not found"
+        ));
+
+        return task.getComments().stream()
+                .map(this::toCommentResponse)
+                .toList();
+
+    }
+
+    private GetCommentsResponse toCommentResponse(Comment comment){
+        return new GetCommentsResponse(
+                comment.getId().toString(),
+                comment.getTask().getId().toString(),
+                comment.getText(),
+                comment.getAuthor().getEmail()
+        );
     }
 
 

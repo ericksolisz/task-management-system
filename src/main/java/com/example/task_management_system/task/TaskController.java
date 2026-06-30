@@ -74,5 +74,29 @@ public class TaskController {
                 .body(taskService.UpdateStatus(authorEmail, body.status().toString(), taskId));
     }
 
+    @PutMapping("tasks/{taskId}/comments")
+    public ResponseEntity<String> updateTask(
+            Authentication authentication,
+            @PathVariable String taskId,
+            @Valid @RequestBody PutTaskCommentBody body
+            ){
+
+        String email = authentication.getName();
+
+        taskService.UpdateComment(email, body.text(), taskId);
+
+        return ResponseEntity.status(200).body("Task updated with comment");
+    }
+
+
+    @GetMapping("tasks/{taskId}/comments")
+    public ResponseEntity<List<GetCommentsResponse>> getComments(
+            @PathVariable String taskId
+    ){
+
+        return ResponseEntity.status(200).body(taskService.GetComments(taskId));
+
+    }
+
 
 }
